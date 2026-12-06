@@ -32,6 +32,7 @@ export type AssistantAttachmentStatusCardProps = {
   badge: string;
   reason?: string;
   onRetry?: () => void;
+  retryTarget?: string;
   onOpen?: () => void;
   onFindWorkspaceFile?: () => void;
   onAllow?: () => void;
@@ -124,7 +125,12 @@ export function AssistantAttachmentStatusCard(
             type="button"
             aria-label={
               retry()
-                ? t("common.retry")
+                ? props.retryTarget
+                  ? t("chat.attachments.retryFor", {
+                      action: t("common.retry"),
+                      name: props.retryTarget,
+                    })
+                  : t("common.retry")
                 : !props.onAllow && props.onFindWorkspaceFile
                   ? t("chat.attachments.findInFilesFor", { name: props.label })
                   : undefined
