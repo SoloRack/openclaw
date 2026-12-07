@@ -1,5 +1,8 @@
 import { onSettled } from "solid-js";
-import { revealInlineInScrollRegion } from "../../../components/scroll-state.ts";
+import {
+  revealInlineInScrollRegion,
+  revealInScrollRegion,
+} from "../../../components/scroll-state.ts";
 import { Icon } from "../../../components/solid/icon.tsx";
 import { registerChatSessionEnglish } from "../../../i18n/locales/en-chat-session.ts";
 import { registerEnglishCatalog, t } from "../../../lib/reactive/i18n.ts";
@@ -126,14 +129,20 @@ export function TranscriptSearchContent(props: TranscriptSearchProps & { query: 
                       return;
                     }
                     if (!first) {
+                      matcher.onNextMatch(revealWhenReady);
                       return;
                     }
                     // A live reply can keep the viewport mounted before a matching page arrives.
                     pendingReveal = undefined;
-                    const { rect, range, clip } = first;
+                    const { range, clip } = first;
+                    let { rect } = first;
                     if (clip) {
                       const before = clip.scrollLeft;
                       revealInlineInScrollRegion(clip, range);
+                      if (clip instanceof HTMLElement && clip.scrollHeight > clip.clientHeight) {
+                        revealInScrollRegion(clip, range);
+                        rect = range.getBoundingClientRect();
+                      }
                       if (clip.classList.contains("markdown-table__viewport")) {
                         tablePans.preview(clip, before);
                       }
